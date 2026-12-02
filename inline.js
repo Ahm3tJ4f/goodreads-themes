@@ -2,13 +2,11 @@
 //
 // generated.css covers Goodreads' external stylesheets. Some pages also have
 // <style> blocks in the HTML and style="..." attributes. This script maps the
-// colors in those to Flexoki with the same rules as tools/build_theme.py,
-// and writes the result into one <style> element.
-//
-// Keep mapColor() in sync with map_color() in tools/build_theme.py.
+// colors in those to the theme variables (--gt-*) with the same rules as
+// tools/build_theme.py, and writes the result into one <style> element.
 
 (() => {
-  const ATTR = '[data-gr-dark="active"]';
+  const ATTR = '[data-gr-theme="on"]';
   const MARK = "data-grd";
 
   const hex = (s) => {
@@ -16,37 +14,15 @@
     return [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16) / 255);
   };
 
-  const BASE = {
-    black: "#100F0F", 950: "#1C1B1A", 900: "#282726", 850: "#343331",
-    800: "#403E3C", 700: "#575653", 600: "#6F6E69", 500: "#878580",
-    400: "#9F9D96", 300: "#B7B5AC", 200: "#CECDC3", 150: "#DAD8CE",
-    100: "#E6E4D9", 50: "#F2F0E5", paper: "#FFFCF0",
+  // Hue centers to sort colors into 8 accent slots (Flexoki 400).
+  const HUE_REF = {
+    red: "#D14D41", orange: "#DA702C", yellow: "#D0A215", green: "#879A39",
+    cyan: "#3AA99F", blue: "#4385BE", purple: "#8B7EC8", magenta: "#CE5D97",
   };
-  const ACCENTS = {
-    red: ["#AF3029", "#D14D41"],
-    orange: ["#BC5215", "#DA702C"],
-    yellow: ["#AD8301", "#D0A215"],
-    green: ["#66800B", "#879A39"],
-    cyan: ["#24837B", "#3AA99F"],
-    blue: ["#205EA6", "#4385BE"],
-    purple: ["#5E409D", "#8B7EC8"],
-    magenta: ["#A02F6F", "#CE5D97"],
-  };
-  const TEXT_RAMP = [
-    [0.0, BASE[100]], [0.3, BASE[200]], [0.45, BASE[300]], [0.6, BASE[400]],
-    [0.7, BASE[500]], [0.8, BASE[600]], [0.86, BASE[600]],
-  ];
-  const TEXT_LIGHT_RAMP = [[0.86, BASE[200]], [1.0, BASE.paper]];
-  const BG_RAMP = [
-    [0.55, BASE[600]], [0.62, BASE[600]], [0.74, BASE[700]], [0.84, BASE[800]],
-    [0.89, BASE[850]], [0.93, BASE[900]], [0.965, BASE[950]],
-    [0.985, BASE.black], [1.0, BASE.black],
-  ];
-  const BG_DARK = BASE[900];
-  const BORDER_RAMP = [
-    [0.0, BASE[400]], [0.35, BASE[500]], [0.55, BASE[600]], [0.72, BASE[700]],
-    [0.84, BASE[800]], [0.9, BASE[850]], [0.95, BASE[900]], [1.0, BASE[950]],
-  ];
+  const NEUTRALS = ["bg", "bg-2", "ui", "ui-2", "ui-3", "tx-3", "tx-2", "tx", "tx-strong"];
+  const TEXT_RAMP = [[0, 8], [0.3, 7], [0.45, 6.67], [0.6, 6.33], [0.7, 6], [0.8, 5.5], [0.86, 5.5]];
+  const BG_RAMP = [[0.55, 5.5], [0.62, 5.5], [0.74, 5], [0.84, 4], [0.89, 3], [0.93, 2], [0.965, 1], [0.985, 0], [1, 0]];
+  const BORDER_RAMP = [[0, 6.5], [0.35, 6], [0.55, 5.5], [0.72, 5], [0.84, 4], [0.9, 3], [0.95, 2], [1, 1]];
 
   const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   const oklch = ([R, G, B]) => {
@@ -60,9 +36,7 @@
     const bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
     return [L, Math.hypot(a, bb), ((Math.atan2(bb, a) * 180) / Math.PI + 360) % 360];
   };
-  const HUES = Object.fromEntries(
-    Object.entries(ACCENTS).map(([n, [, c400]]) => [n, oklch(hex(c400))[2]]),
-  );
+  const HUES = Object.fromEntries(Object.entries(HUE_REF).map(([n, c]) => [n, oklch(hex(c))[2]]));
   const nearest = (h) => {
     let best = null;
     let bd = 1e9;
@@ -72,55 +46,59 @@
     }
     return best;
   };
-  const mix = (c1, c2, t) => {
-    const a = hex(c1);
-    const b = hex(c2);
-    return a.map((v, i) => v * (1 - t) + b[i] * t);
-  };
   const ramp = (pts, x) => {
-    if (x <= pts[0][0]) return hex(pts[0][1]);
-    if (x >= pts[pts.length - 1][0]) return hex(pts[pts.length - 1][1]);
+    if (x <= pts[0][0]) return pts[0][1];
+    if (x >= pts[pts.length - 1][0]) return pts[pts.length - 1][1];
     for (let i = 0; i < pts.length - 1; i++) {
-      const [x0, c0] = pts[i];
-      const [x1, c1] = pts[i + 1];
-      if (x >= x0 && x <= x1) return mix(c0, c1, x1 === x0 ? 0 : (x - x0) / (x1 - x0));
+      const [x0, p0] = pts[i];
+      const [x1, p1] = pts[i + 1];
+      if (x >= x0 && x <= x1) return x1 === x0 ? p0 : p0 + ((p1 - p0) * (x - x0)) / (x1 - x0);
     }
-    return hex(pts[pts.length - 1][1]);
+    return pts[pts.length - 1][1];
   };
-  const fmt = (rgb, a = 1) => {
-    const [r, g, b] = rgb.map((v) => Math.max(0, Math.min(255, Math.round(v * 255))));
-    return a >= 0.999 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${+a.toFixed(3)})`;
+  const v = (name) => `var(--gt-${name})`;
+  const neutral = (pos) => {
+    const q = Math.round(pos * 4) / 4;
+    const i = Math.min(Math.floor(q), NEUTRALS.length - 1);
+    const f = q - i;
+    if (f < 0.001 || i === NEUTRALS.length - 1) return v(NEUTRALS[i]);
+    return `color-mix(in oklab, ${v(NEUTRALS[i])} ${Math.round((1 - f) * 100)}%, ${v(NEUTRALS[i + 1])})`;
   };
+  const withAlpha = (expr, a) =>
+    a >= 0.999 ? expr : `color-mix(in srgb, ${expr} ${+(a * 100).toFixed(1)}%, transparent)`;
 
-  // role: text | bg | border | shadow
+  // role: text | bg | border | shadow. Keep in sync with map_color() in
+  // tools/build_theme.py.
   const mapColor = (rgb, a, role) => {
     if (a <= 0.001) return "transparent";
     const [L, C, H] = oklch(rgb);
     const chromatic = C >= 0.055 && L > 0.2 && L < 0.97;
-    if (role === "shadow") {
-      if (chromatic) return fmt(hex(ACCENTS[nearest(H)][1]), a);
-      return fmt([0, 0, 0], a < 1 ? Math.min(1, a * 1.6) : 0.6);
-    }
     if (chromatic) {
-      const [c600, c400] = ACCENTS[nearest(H)];
-      if (role === "text") return fmt(hex(c400), a);
-      if (role === "border") return fmt(L > 0.85 ? mix(BASE.black, c600, 0.45) : hex(c600), a);
-      if (L > 0.85) return fmt(mix(BASE.black, c600, 0.22), a);
-      // yellow-600 is too light for light text
-      if (nearest(H) === "yellow") return fmt(mix(BASE.black, c600, 0.7), a);
-      return fmt(hex(c600), a);
+      const hue = nearest(H);
+      const slot = hue === "cyan" ? "primary" : hue; // Goodreads teal = primary
+      if (role === "shadow" || role === "text") return withAlpha(v(hue === "cyan" ? "link" : hue), a);
+      const surface = v(`${slot}-bg`);
+      if (L > 0.85) {
+        const pct = role === "border" ? 45 : 22;
+        return withAlpha(`color-mix(in oklab, ${surface} ${pct}%, ${v("bg")})`, a);
+      }
+      return withAlpha(surface, a);
+    }
+    if (role === "shadow") {
+      const alpha = a < 1 ? +a.toFixed(3) : 0.375;
+      return `rgb(0 0 0 / calc(${alpha} * var(--gt-shadow, 1)))`;
     }
     if (a < 0.95) {
       if (L < 0.5) {
-        if (role === "bg" && a >= 0.3) return fmt([0, 0, 0], a);
-        return fmt(hex(BASE.paper), a);
+        if (role === "bg" && a >= 0.3) return `rgba(0,0,0,${+a.toFixed(3)})`;
+        return withAlpha(v("tx-strong"), a);
       }
-      return fmt(hex(BASE.black), a);
+      return withAlpha(v("bg"), a);
     }
-    if (role === "text") return fmt(ramp(L >= 0.86 ? TEXT_LIGHT_RAMP : TEXT_RAMP, L));
-    if (role === "border") return fmt(ramp(BORDER_RAMP, L));
-    if (L < 0.55) return fmt(hex(BG_DARK));
-    return fmt(ramp(BG_RAMP, L));
+    if (role === "text") return L >= 0.86 ? v("on-accent") : neutral(ramp(TEXT_RAMP, L));
+    if (role === "border") return neutral(ramp(BORDER_RAMP, L));
+    if (L < 0.55) return v("inverse-bg");
+    return neutral(ramp(BG_RAMP, L));
   };
 
   // Parse any CSS color with a canvas. Returns [rgb, alpha] or null.
@@ -242,7 +220,7 @@
   };
 
   const ownStyle = (el) =>
-    el.id === "gr-dark-runtime" || el.classList.contains("darkreader") || el.id === "gr-test-style";
+    el.id === "gr-dark-runtime" || el.id === "grt-theme" || el.classList.contains("darkreader") || el.id === "gr-test-style";
 
   const processStyleElement = (el) => {
     if (ownStyle(el) || !el.sheet) return;
@@ -257,9 +235,13 @@
     schedule();
   };
 
+  // Promo banners keep their own colors. styles.css inverts the whole banner
+  // in dark themes, so the picture and the color beside it stay the same.
+  const KEEP_OWN = ".siteHeader__topFullImageContainer, .SiteHeaderBanner__topFullImageContainer, .SiteStrip__topFullImageContainer";
+
   const processInline = (el) => {
     const style = el.getAttribute("style");
-    if (!style || !/color|background|border|shadow|fill|stroke/i.test(style)) {
+    if (!style || !/color|background|border|shadow|fill|stroke/i.test(style) || el.matches(KEEP_OWN)) {
       const id = el.getAttribute(MARK);
       if (id && inlineCss.delete(id)) schedule();
       return;

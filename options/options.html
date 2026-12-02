@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>Goodreads Themes</title>
+        <link rel="stylesheet" href="../ui/ui.css" />
+        <link rel="stylesheet" href="options.css" />
+    </head>
+    <body>
+        <main class="page">
+            <header class="page-header">
+                <div>
+                    <h1>Goodreads Themes</h1>
+                    <p class="muted">Choose a theme, or make your own. Changes apply to open Goodreads tabs at once.</p>
+                </div>
+                <label class="toggle" title="Turn the theme on or off">
+                    <input type="checkbox" id="toggle" />
+                    <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                </label>
+            </header>
+
+            <section>
+                <h2>Themes</h2>
+                <div id="themes" class="theme-grid"></div>
+            </section>
+
+            <section class="editor-section">
+                <div class="section-head">
+                    <h2 id="editor-title">New theme</h2>
+                    <div class="actions">
+                        <button class="btn" id="new" type="button">New</button>
+                        <label class="btn" for="file">Import file…</label>
+                        <input id="file" type="file" accept=".json,application/json" hidden />
+                        <button class="btn" id="copy-prompt" type="button" title="Copy a prompt that teaches an AI agent the theme format">Copy agent prompt</button>
+                    </div>
+                </div>
+                <p class="muted">
+                    Paste a theme in this extension's format, or a Zed theme file as it is.
+                    Only <code>name</code>, <code>colors.bg</code> and <code>colors.tx</code> are required; the other colors are made from them.
+                    The format is in <a href="../THEMES.md" target="_blank">THEMES.md</a>.
+                </p>
+                <textarea id="json" spellcheck="false" placeholder='{ "name": "My Theme", "colors": { "bg": "#1e1e2e", "tx": "#cdd6f4", "primary": "#89b4fa" } }'></textarea>
+                <div id="message" class="message" role="status"></div>
+                <div class="actions">
+                    <button class="btn" id="check" type="button">Check</button>
+                    <button class="btn primary" id="save" type="button">Save and use</button>
+                </div>
+                <div id="tokens" class="tokens"></div>
+            </section>
+
+            <footer class="muted small">
+                Built-in themes: Flexoki by Steph Ango, and the themes that ship with Zed (Ayu, Gruvbox, One).
+                <a href="../themes/LICENSES.md" target="_blank">Licenses</a>.
+            </footer>
+        </main>
+        <script src="../themes/themes.js"></script>
+        <script src="../themes/builtin.js"></script>
+        <script src="../ui/ui.js"></script>
+        <script src="options.js"></script>
+    </body>
+</html>

@@ -1,23 +1,64 @@
+const { load, allThemes, paintUi, swatches } = globalThis.GRUi;
+
 const toggle = document.getElementById("toggle");
-const status = document.getElementById("status");
+const list = document.getElementById("themes");
 
-const update = (enabled) => {
-  status.textContent = enabled ? "Enabled" : "Disabled";
-};
+let state;
 
-// No stored value means "on" (content.js uses the same default).
-chrome.storage.sync.get("enabled", ({ enabled }) => {
-  toggle.checked = enabled !== false;
-  update(enabled !== false);
-});
+function render() {
+  const themes = allThemes(state.customThemes);
+  const current = themes.find((t) => t.id === state.themeId) || themes[0];
+  paintUi(current);
+  document.body.classList.toggle("off", !state.enabled);
+  toggle.checked = state.enabled;
+
+  list.textContent = "";
+  const groups = [
+    ["Your themes", themes.filter((t) => t.custom)],
+    ["Dark", themes.filter((t) => !t.custom && t.appearance === "dark")],
+    ["Light", themes.filter((t) => !t.custom && t.appearance === "light")],
+  ];
+  for (const [label, items] of groups) {
+    if (!items.length) continue;
+    const h = document.createElement("div");
+    h.className = "group-label";
+    h.textContent = label;
+    list.appendChild(h);
+    for (const t of items) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "theme";
+      b.setAttribute("role", "option");
+      b.setAttribute("aria-selected", String(t.id === current.id));
+      b.append(swatches(t));
+      const name = document.createElement("span");
+      name.className = "theme-name";
+      name.textContent = t.name;
+      const check = document.createElement("span");
+      check.className = "check";
+      check.textContent = "✓";
+      b.append(name, check);
+      b.addEventListener("click", () => {
+        state.themeId = t.id;
+        state.enabled = true;
+        chrome.storage.sync.set({ themeId: t.id, enabled: true });
+        render();
+      });
+      list.appendChild(b);
+    }
+  }
+}
 
 toggle.addEventListener("change", () => {
-  const enabled = toggle.checked;
+  state.enabled = toggle.checked;
+  chrome.storage.sync.set({ enabled: state.enabled });
+  render();
+});
 
-  chrome.storage.sync.set({ enabled });
-  update(enabled);
+document.getElementById("options").addEventListener("click", () => chrome.runtime.openOptionsPage());
 
-  chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
-    chrome.tabs.sendMessage(tab.id, { action: "toggle", enabled });
-  });
+load().then((s) => {
+  state = s;
+  render();
+  list.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
 });

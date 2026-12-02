@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ahm3tJ4f/goodreads-dark-mode/themes/schema.json",
+  "title": "Goodreads Themes theme",
+  "description": "One theme or a list of themes. See THEMES.md.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/theme"
+    },
+    {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/theme"
+      },
+      "minItems": 1
+    }
+  ],
+  "$defs": {
+    "theme": {
+      "type": "object",
+      "required": [
+        "name",
+        "colors"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Default: made from name."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "appearance": {
+          "enum": [
+            "dark",
+            "light"
+          ],
+          "description": "Default: found from colors.bg."
+        },
+        "author": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "colors": {
+          "type": "object",
+          "required": [
+            "bg",
+            "tx"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "bg": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Page background (required)."
+            },
+            "bg-2": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Alternate rows, cards, header bar, inputs."
+            },
+            "ui": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Panels, borders, menu hover, tabs."
+            },
+            "ui-2": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Hover and selected backgrounds, strong borders."
+            },
+            "ui-3": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Active backgrounds, strongest borders, empty stars."
+            },
+            "tx-3": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Faint text: placeholders, disabled."
+            },
+            "tx-2": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Muted text: dates, counts, captions."
+            },
+            "tx": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Body text (required)."
+            },
+            "tx-strong": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Headings, book titles, names."
+            },
+            "on-accent": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Text on colored buttons and on inverse-bg."
+            },
+            "inverse-bg": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Tooltips, dark buttons, Goodreads black surfaces."
+            },
+            "link": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Links, Want to Read text, focus rings."
+            },
+            "link-hover": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Links on hover."
+            },
+            "rating": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Stars and rating bars."
+            },
+            "primary": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Main accent."
+            },
+            "red": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Accent text color: red."
+            },
+            "orange": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Accent text color: orange."
+            },
+            "yellow": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Accent text color: yellow."
+            },
+            "green": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Accent text color: green."
+            },
+            "cyan": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Accent text color: cyan."
+            },
+            "blue": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Accent text color: blue."
+            },
+            "purple": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Accent text color: purple."
+            },
+            "magenta": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Accent text color: magenta."
+            },
+            "primary-bg": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Surface (button/badge background) for primary, with on-accent text on top."
+            },
+            "red-bg": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Surface (button/badge background) for red, with on-accent text on top."
+            },
+            "orange-bg": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Surface (button/badge background) for orange, with on-accent text on top."
+            },
+            "yellow-bg": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Surface (button/badge background) for yellow, with on-accent text on top."
+            },
+            "green-bg": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Surface (button/badge background) for green, with on-accent text on top."
+            },
+            "cyan-bg": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Surface (button/badge background) for cyan, with on-accent text on top."
+            },
+            "blue-bg": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Surface (button/badge background) for blue, with on-accent text on top."
+            },
+            "purple-bg": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Surface (button/badge background) for purple, with on-accent text on top."
+            },
+            "magenta-bg": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "description": "Surface (button/badge background) for magenta, with on-accent text on top."
+            }
+          },
+          "description": "Hex colors. Missing colors are made from bg and tx. See THEMES.md section 3."
+        },
+        "css": {
+          "type": "string",
+          "description": "Extra CSS, nested in html[data-gr-theme=\"on\"]. Use var(--gt-<token>). See THEMES.md section 5."
+        }
+      }
+    }
+  }
+}

@@ -2,21 +2,24 @@
 <html lang="en">
     <head>
         <meta charset="utf-8" />
+        <link rel="stylesheet" href="../ui/ui.css" />
         <link rel="stylesheet" href="popup.css" />
     </head>
     <body>
         <div class="popup">
-            <div class="popup-header">
-                <span class="popup-title">Goodreads Dark Mode</span>
-            </div>
-            <label class="toggle">
-                <input type="checkbox" id="toggle" />
-                <span class="toggle-track">
-                    <span class="toggle-thumb"></span>
-                </span>
-                <span class="toggle-label" id="status">Disabled</span>
-            </label>
+            <header class="popup-header">
+                <span class="popup-title">Goodreads Themes</span>
+                <label class="toggle" title="Turn the theme on or off">
+                    <input type="checkbox" id="toggle" />
+                    <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                </label>
+            </header>
+            <div id="themes" class="theme-list" role="listbox" aria-label="Theme"></div>
+            <button id="options" class="link-button" type="button">Custom themes…</button>
         </div>
+        <script src="../themes/themes.js"></script>
+        <script src="../themes/builtin.js"></script>
+        <script src="../ui/ui.js"></script>
         <script src="popup.js"></script>
     </body>
 </html>

@@ -2,8 +2,8 @@
 # requires-python = ">=3.10"
 # dependencies = ["tinycss2>=1.2"]
 # ///
-"""Generate generated.css: a Flexoki dark override for every color rule
-in the Goodreads stylesheets.
+"""Generate generated.css: a theme override for every color rule in the
+Goodreads stylesheets. The overrides use the --gt-* theme variables.
 
 Usage:
     uv run tools/build_theme.py            # download sources, then build
@@ -34,7 +34,7 @@ SOURCES = ROOT / "tools" / "sources.txt"
 CACHE = ROOT / "tools" / ".cache"
 OUT = ROOT / "generated.css"
 
-ATTR = '[data-gr-dark="active"]'
+ATTR = '[data-gr-theme="on"]'
 
 # Classes that Goodreads (Modernizr) puts on <html>. A selector that starts
 # with one of these must get the attribute on the same compound.
@@ -47,50 +47,35 @@ HTML_CLASSES = {
     "localstorage",
 }
 
-# ---------------------------------------------------------------- Flexoki --
+# ------------------------------------------------------------- mapping --
+#
+# Each Goodreads color becomes a CSS expression over the theme variables
+# (--gt-*, see themes/themes.js). A theme only sets the variables, so one
+# generated.css works for every theme, dark or light.
+#
+# Keep map_color() in sync with mapColor() in inline.js.
 
 def hx(s: str) -> tuple[float, float, float]:
     s = s.lstrip("#")
     return tuple(int(s[i:i + 2], 16) / 255 for i in (0, 2, 4))  # type: ignore
 
 
-BASE = {  # Flexoki base scale
-    "black": "#100F0F", "950": "#1C1B1A", "900": "#282726", "850": "#343331",
-    "800": "#403E3C", "700": "#575653", "600": "#6F6E69", "500": "#878580",
-    "400": "#9F9D96", "300": "#B7B5AC", "200": "#CECDC3", "150": "#DAD8CE",
-    "100": "#E6E4D9", "50": "#F2F0E5", "paper": "#FFFCF0",
-}
-ACCENTS = {  # name: (600, 400)
-    "red": ("#AF3029", "#D14D41"),
-    "orange": ("#BC5215", "#DA702C"),
-    "yellow": ("#AD8301", "#D0A215"),
-    "green": ("#66800B", "#879A39"),
-    "cyan": ("#24837B", "#3AA99F"),
-    "blue": ("#205EA6", "#4385BE"),
-    "purple": ("#5E409D", "#8B7EC8"),
-    "magenta": ("#A02F6F", "#CE5D97"),
+# Hue centers to sort Goodreads' colors into 8 accent slots (Flexoki 400).
+HUE_REF = {
+    "red": "#D14D41", "orange": "#DA702C", "yellow": "#D0A215",
+    "green": "#879A39", "cyan": "#3AA99F", "blue": "#4385BE",
+    "purple": "#8B7EC8", "magenta": "#CE5D97",
 }
 
-# Ramps: (input lightness 0..1 in OkLab, output color). Linear interpolation.
-TEXT_RAMP = [  # dark text on white -> light text on black
-    (0.00, BASE["100"]), (0.30, BASE["200"]), (0.45, BASE["300"]),
-    (0.60, BASE["400"]), (0.70, BASE["500"]), (0.80, BASE["600"]),
-    (0.86, BASE["600"]),
-]
-TEXT_LIGHT_RAMP = [  # light text (it sits on a dark or colored surface)
-    (0.86, BASE["200"]), (1.00, BASE["paper"]),
-]
-BG_RAMP = [  # light surface -> dark surface
-    (1.00, BASE["black"]), (0.985, BASE["black"]), (0.965, BASE["950"]),
-    (0.93, BASE["900"]), (0.89, BASE["850"]), (0.84, BASE["800"]),
-    (0.74, BASE["700"]), (0.62, BASE["600"]), (0.55, BASE["600"]),
-]
-BG_DARK = BASE["900"]  # opaque dark surfaces (tooltips etc.) stay dark
-BORDER_RAMP = [
-    (1.00, BASE["950"]), (0.95, BASE["900"]), (0.90, BASE["850"]),
-    (0.84, BASE["800"]), (0.72, BASE["700"]), (0.55, BASE["600"]),
-    (0.35, BASE["500"]), (0.00, BASE["400"]),
-]
+# Neutral scale from page background to strongest text.
+NEUTRALS = ["bg", "bg-2", "ui", "ui-2", "ui-3", "tx-3", "tx-2", "tx", "tx-strong"]
+
+# Ramps: (Goodreads OkLab lightness, position on NEUTRALS). Interpolated.
+TEXT_RAMP = [(0.0, 8), (0.3, 7), (0.45, 6.67), (0.6, 6.33), (0.7, 6), (0.8, 5.5), (0.86, 5.5)]
+BG_RAMP = [(0.55, 5.5), (0.62, 5.5), (0.74, 5), (0.84, 4), (0.89, 3), (0.93, 2),
+           (0.965, 1), (0.985, 0), (1.0, 0)]
+BORDER_RAMP = [(0.0, 6.5), (0.35, 6), (0.55, 5.5), (0.72, 5), (0.84, 4), (0.9, 3),
+               (0.95, 2), (1.0, 1)]
 
 
 def srgb_to_lin(c: float) -> float:
@@ -111,36 +96,42 @@ def oklch(rgb) -> tuple[float, float, float]:
     return L, C, H
 
 
-ACCENT_HUES = {name: oklch(hx(c400))[2] for name, (_, c400) in ACCENTS.items()}
+HUE_CENTERS = {name: oklch(hx(c))[2] for name, c in HUE_REF.items()}
 
 
 def nearest_accent(h: float) -> str:
-    return min(ACCENT_HUES, key=lambda n: min(abs(ACCENT_HUES[n] - h), 360 - abs(ACCENT_HUES[n] - h)))
+    return min(HUE_CENTERS, key=lambda n: min(abs(HUE_CENTERS[n] - h), 360 - abs(HUE_CENTERS[n] - h)))
 
 
-def mix(c1: str, c2: str, t: float) -> tuple[float, float, float]:
-    a, b = hx(c1), hx(c2)
-    return tuple(a[i] * (1 - t) + b[i] * t for i in range(3))  # type: ignore
-
-
-def ramp(points, x: float):
-    pts = sorted(points, key=lambda p: p[0])
+def ramp(points, x: float) -> float:
+    pts = sorted(points)
     if x <= pts[0][0]:
-        return hx(pts[0][1])
+        return pts[0][1]
     if x >= pts[-1][0]:
-        return hx(pts[-1][1])
-    for (x0, c0), (x1, c1) in zip(pts, pts[1:]):
+        return pts[-1][1]
+    for (x0, p0), (x1, p1) in zip(pts, pts[1:]):
         if x0 <= x <= x1:
-            t = 0 if x1 == x0 else (x - x0) / (x1 - x0)
-            return mix(c0, c1, t)
-    return hx(pts[-1][1])
+            return p0 if x1 == x0 else p0 + (p1 - p0) * (x - x0) / (x1 - x0)
+    return pts[-1][1]
 
 
-def fmt(rgb, a: float = 1.0) -> str:
-    r, g, b = (max(0, min(255, round(v * 255))) for v in rgb)
+def v(name: str) -> str:
+    return f"var(--gt-{name})"
+
+
+def neutral(pos: float) -> str:
+    q = round(pos * 4) / 4
+    i = min(int(math.floor(q)), len(NEUTRALS) - 1)
+    f = q - i
+    if f < 0.001 or i == len(NEUTRALS) - 1:
+        return v(NEUTRALS[i])
+    return f"color-mix(in oklab, {v(NEUTRALS[i])} {round((1 - f) * 100)}%, {v(NEUTRALS[i + 1])})"
+
+
+def with_alpha(expr: str, a: float) -> str:
     if a >= 0.999:
-        return f"#{r:02x}{g:02x}{b:02x}"
-    return f"rgba({r},{g},{b},{round(a, 3)})"
+        return expr
+    return f"color-mix(in srgb, {expr} {round(a * 100, 1)}%, transparent)"
 
 
 # role: text | bg | border | shadow
@@ -149,36 +140,34 @@ def map_color(rgb, a: float, role: str) -> str:
         return "transparent"
     L, C, H = oklch(rgb)
     chromatic = C >= 0.055 and 0.2 < L < 0.97
-    if role == "shadow":
-        if chromatic:
-            return fmt(hx(ACCENTS[nearest_accent(H)][1]), a)
-        return fmt((0, 0, 0), min(1.0, a * 1.6) if a < 1 else 0.6)
     if chromatic:
-        c600, c400 = ACCENTS[nearest_accent(H)]
+        hue = nearest_accent(H)
+        slot = "primary" if hue == "cyan" else hue  # Goodreads teal = primary
+        if role == "shadow":
+            return with_alpha(v("link" if hue == "cyan" else hue), a)
         if role == "text":
-            return fmt(hx(c400), a)
-        if role == "border":
-            return fmt(mix(BASE["black"], c600, 0.45) if L > 0.85 else hx(c600), a)
-        # bg
-        if L > 0.85:  # pastel surface -> dark tinted surface
-            return fmt(mix(BASE["black"], c600, 0.22), a)
-        if nearest_accent(H) == "yellow":  # yellow-600 is too light for light text
-            return fmt(mix(BASE["black"], c600, 0.7), a)
-        return fmt(hx(c600), a)
-    # neutral
+            return with_alpha(v("link" if hue == "cyan" else hue), a)
+        surface = v(f"{slot}-bg")
+        if L > 0.85:  # pastel surface or border -> tint of the accent
+            pct = 45 if role == "border" else 22
+            return with_alpha(f"color-mix(in oklab, {surface} {pct}%, {v('bg')})", a)
+        return with_alpha(surface, a)
+    if role == "shadow":
+        alpha = round(a, 3) if a < 1 else 0.375
+        return f"rgb(0 0 0 / calc({alpha} * var(--gt-shadow, 1)))"
     if a < 0.95:  # translucent overlays and tints
         if L < 0.5:
             if role == "bg" and a >= 0.3:
-                return fmt((0, 0, 0), a)  # modal backdrops stay dark
-            return fmt(hx(BASE["paper"]), a)  # darken-on-hover -> lighten
-        return fmt(hx(BASE["black"]), a)
+                return f"rgba(0,0,0,{round(a, 3)})"  # modal backdrops stay dark
+            return with_alpha(v("tx-strong"), a)  # darken-on-hover -> toward text
+        return with_alpha(v("bg"), a)
     if role == "text":
-        return fmt(ramp(TEXT_LIGHT_RAMP if L >= 0.86 else TEXT_RAMP, L))
+        return v("on-accent") if L >= 0.86 else neutral(ramp(TEXT_RAMP, L))
     if role == "border":
-        return fmt(ramp(BORDER_RAMP, L))
+        return neutral(ramp(BORDER_RAMP, L))
     if L < 0.55:
-        return fmt(hx(BG_DARK))
-    return fmt(ramp(BG_RAMP, L))
+        return v("inverse-bg")
+    return neutral(ramp(BG_RAMP, L))
 
 
 NAMED = {
@@ -407,7 +396,7 @@ def first_compound(sel: str) -> tuple[str, str]:
 
 def prefix_selector(sel: str) -> str | None:
     sel = re.sub(r"\s+", " ", sel.strip())
-    if "data-theme" in sel or "data-gr-dark" in sel:
+    if "data-theme" in sel or "data-gr-" in sel:
         return None
     if re.search(r"::?-(moz|ms)-", sel):  # vendor pseudo: would drop the rule
         return None
@@ -487,7 +476,7 @@ def main() -> None:
             if u.strip() and not u.startswith("#")]
     out: list[str] = [
         "/* Generated by tools/build_theme.py. Do not edit by hand. */",
-        "/* Flexoki dark overrides for Goodreads' own color rules. */",
+        "/* Theme overrides for Goodreads' own color rules (--gt-* variables). */",
     ]
     seen: set = set()
     hashes: set = set()
