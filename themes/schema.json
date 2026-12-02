@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/Ahm3tJ4f/goodreads-dark-mode/themes/schema.json",
+  "$id": "https://github.com/Ahm3tJ4f/goodreads-themes/themes/schema.json",
   "title": "Goodreads Themes theme",
   "description": "One theme or a list of themes. See THEMES.md.",
   "oneOf": [
