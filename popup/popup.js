@@ -5,9 +5,10 @@ const update = (enabled) => {
   status.textContent = enabled ? "Enabled" : "Disabled";
 };
 
+// No stored value means "on" (content.js uses the same default).
 chrome.storage.sync.get("enabled", ({ enabled }) => {
-  toggle.checked = !!enabled;
-  update(!!enabled);
+  toggle.checked = enabled !== false;
+  update(enabled !== false);
 });
 
 toggle.addEventListener("change", () => {

@@ -1,319 +1,657 @@
-:root {
-    --c0: hsl(0, 0%, 10%);
-    --c1: hsl(0, 0%, 15%);
-    --c2: hsl(0, 1%, 20%);
-    --c3: hsl(0, 1%, 24%);
-    --c4: hsl(0, 1%, 28%);
-    --c5: hsl(0, 0%, 30%);
-    --c7: hsl(168, 14%, 82%);
-    --c8: hsl(0, 0%, 94%);
+/*
+ * Goodreads Dark Mode: Flexoki dark (https://stephango.com/flexoki).
+ *
+ * Two files make the theme:
+ *   generated.css  Overrides for every color rule in Goodreads' own CSS.
+ *                  tools/build_theme.py writes it. Do not edit it by hand.
+ *   styles.css     This file. Flexoki tokens, the new (React) design system
+ *                  tokens, base elements and hand fixes. It loads after
+ *                  generated.css, so it wins on equal specificity.
+ *
+ * Every rule is under [data-gr-dark="active"] so the popup toggle works.
+ */
 
-    --c9: hsl(169, 50%, 33%);
-    --c10: hsl(165, 41%, 36%);
-    --c11: hsl(166, 17%, 39%);
-    --c12: hsl(165, 33%, 61%);
-    --c13: hsl(165, 69%, 91%);
+html[data-gr-dark="active"] {
+    /* Flexoki base */
+    --fx-black: #100f0f;
+    --fx-950: #1c1b1a;
+    --fx-900: #282726;
+    --fx-850: #343331;
+    --fx-800: #403e3c;
+    --fx-700: #575653;
+    --fx-600: #6f6e69;
+    --fx-500: #878580;
+    --fx-400: #9f9d96;
+    --fx-300: #b7b5ac;
+    --fx-200: #cecdc3;
+    --fx-100: #e6e4d9;
+    --fx-paper: #fffcf0;
 
-    --b0: var(--c0);
-    --b1: var(--c1);
-    --b2: var(--c2);
-    --b3: var(--c3);
+    /* Flexoki accents: 600 for surfaces, 400 for text */
+    --fx-red-600: #af3029;
+    --fx-red-400: #d14d41;
+    --fx-orange-600: #bc5215;
+    --fx-orange-400: #da702c;
+    --fx-yellow-600: #ad8301;
+    --fx-yellow-400: #d0a215;
+    --fx-green-600: #66800b;
+    --fx-green-400: #879a39;
+    --fx-cyan-600: #24837b;
+    --fx-cyan-400: #3aa99f;
+    --fx-blue-600: #205ea6;
+    --fx-blue-400: #4385be;
+    --fx-purple-600: #5e409d;
+    --fx-purple-400: #8b7ec8;
+    --fx-magenta-600: #a02f6f;
+    --fx-magenta-400: #ce5d97;
 
-    --t0: var(--c8);
-    --t2: var(--c7);
-    --t3: var(--c12);
-    --t4: var(--c13);
-    --t5: white;
+    /* Semantic roles (Flexoki dark) */
+    --fx-bg: var(--fx-black);
+    --fx-bg-2: var(--fx-950);
+    --fx-ui: var(--fx-900);
+    --fx-ui-2: var(--fx-850);
+    --fx-ui-3: var(--fx-800);
+    --fx-tx-3: var(--fx-700);
+    --fx-tx-2: var(--fx-500);
+    --fx-tx: var(--fx-200);
+    --fx-tx-strong: var(--fx-100);
+    --fx-link: var(--fx-cyan-400);
+    --fx-link-hover: #5abdb3;
+    --fx-cyan-tint: #172c2a;
+    --fx-yellow-tint: #2b2410;
+    --fx-red-tint: #2c1614;
+    --fx-green-tint: #20250f;
 
-    --bd0: var(--c5);
+    color-scheme: dark;
+
+    /* Goodreads design system tokens (new React pages) */
+    --color-background-alert-caution: var(--fx-red-tint);
+    --color-background-alert-informational: var(--fx-ui);
+    --color-background-alert-success: var(--fx-green-tint);
+    --color-background-alt: var(--fx-bg-2);
+    --color-background-avatar-group-overflow-base: var(--fx-orange-600);
+    --color-background-avatar-hover: var(--fx-ui-3);
+    --color-background-avatar-placeholder-accent: var(--fx-ui-3);
+    --color-background-avatar-placeholder-base: var(--fx-ui);
+    --color-background-body-base: var(--fx-bg);
+    --color-background-body-transparent: rgba(16, 15, 15, 0.8);
+    --color-background-book-cover-placeholder-accent: var(--fx-ui-3);
+    --color-background-book-cover-placeholder-base: var(--fx-ui);
+    --color-background-book-cover-variant-1: #232816;
+    --color-background-book-cover-variant-2: #1b2433;
+    --color-background-book-cover-variant-3: #2c1a22;
+    --color-background-book-cover-variant-4: #2a2318;
+    --color-background-button-primary-default: var(--fx-200);
+    --color-background-button-primary-disabled: var(--fx-ui-3);
+    --color-background-button-primary-hover: var(--fx-100);
+    --color-background-button-primary-pressed: var(--fx-300);
+    --color-background-button-secondary-disabled: var(--fx-ui);
+    --color-background-chip-select-selected: var(--fx-ui-3);
+    --color-background-default: var(--fx-bg);
+    --color-background-disabled: var(--fx-ui-2);
+    --color-background-divider: var(--fx-ui-2);
+    --color-background-dropdown-menu-item-active: var(--fx-ui-3);
+    --color-background-dropdown-menu-item-hover: var(--fx-ui-2);
+    --color-background-elevation: var(--fx-bg-2);
+    --color-background-input-base: var(--fx-bg-2);
+    --color-background-input-hover: var(--fx-ui);
+    --color-background-knh-highlight-base: var(--fx-yellow-tint);
+    --color-background-nav: var(--fx-bg-2);
+    --color-background-notif-badge-base: var(--fx-red-600);
+    --color-background-notif-scrollbar-thumb: var(--fx-ui-3);
+    --color-background-primary-base: var(--fx-200);
+    --color-background-promo-sidebar: var(--fx-ui);
+    --color-background-rating-bar-base: var(--fx-orange-400);
+    --color-background-rating-bar-empty: var(--fx-ui-2);
+    --color-background-rating-container-hover: var(--fx-ui);
+    --color-background-rating-container-selected-base: var(--fx-ui-2);
+    --color-background-rating-container-selected-hover: var(--fx-ui-3);
+    --color-background-rating-empty-base: var(--fx-ui-2);
+    --color-background-rating-empty-hover: var(--fx-ui-3);
+    --color-background-rating-empty-selected-hover: var(--fx-ui);
+    --color-background-rating-fill-base: var(--fx-orange-400);
+    --color-background-rating-star-base: var(--fx-orange-400);
+    --color-background-rating-star-empty: var(--fx-ui-3);
+    --color-background-rating-star-border: var(--fx-tx-3);
+    --color-background-rating-star-outlined-border: var(--fx-tx-2);
+    --color-background-secondary-disabled: var(--fx-ui);
+    --color-background-secondary-hover: var(--fx-ui);
+    --color-background-spoiler-tooltip-base: var(--fx-ui-2);
+    --color-background-spoiler-visible: var(--fx-ui);
+    --color-background-tag-accent: var(--fx-cyan-600);
+    --color-background-tag-accent-darker: var(--fx-cyan-600);
+    --color-background-tag-accent-lighter: rgba(36, 131, 123, 0.4);
+    --color-background-tag-selector-base: var(--fx-cyan-tint);
+    --color-background-tag-selector-hover: #1f3b38;
+    --color-background-transparent-active: rgba(255, 252, 240, 0.12);
+    --color-background-transparent-hover: rgba(255, 252, 240, 0.06);
+    --color-background-toast-error-base: var(--fx-red-600);
+    --color-background-toast-generic-base: var(--fx-ui-3);
+    --color-background-toast-success-base: var(--fx-cyan-600);
+    --color-background-wtr-base: var(--fx-cyan-600);
+    --color-background-wtr-hover: #2b968d;
+    --color-background-carousel-pagination: var(--fx-ui-3);
+    --color-background-forminput-datepicker-selected: var(--fx-200);
+    --color-background-forminput-datepicker-range: var(--fx-ui-3);
+    --color-background-icon-default: var(--fx-tx);
+    --color-border-avatar: var(--fx-ui-2);
+    --color-border-button-secondary-base: var(--fx-ui-3);
+    --color-border-button-secondary-disabled: var(--fx-ui-2);
+    --color-border-button-secondary-pressed: var(--fx-tx-3);
+    --color-border-blockquote: var(--fx-ui-3);
+    --color-border-primary: var(--fx-200);
+    --color-border-buy: var(--fx-cyan-600);
+    --color-border-secondary-active-base: var(--fx-tx-3);
+    --color-border-secondary-base: var(--fx-ui-3);
+    --color-border-input-base: var(--fx-ui-3);
+    --color-border-input-radio-base: var(--fx-tx-3);
+    --color-border-wtr-base: var(--fx-cyan-600);
+    --color-border-elevation-medium: var(--fx-ui-2);
+    --color-border-forminput: var(--fx-ui-3);
+    --color-brand-amazon-accent: var(--fx-black);
+    --color-brand-amazon-base: var(--fx-yellow-400);
+    --color-brand-amazon-hover: #ddb336;
+    --color-brand-apple-accent: var(--fx-black);
+    --color-brand-apple-base: var(--fx-200);
+    --color-brand-apple-hover: var(--fx-100);
+    --color-brand-facebook-base: var(--fx-blue-600);
+    --color-brand-facebook-hover: var(--fx-blue-400);
+    --color-divider-default: var(--fx-ui-2);
+    --color-text-forminput-datepicker-selected: var(--fx-black);
+    --color-text-action-nav-hover: var(--fx-tx-strong);
+    --color-text-action-primary-base: var(--fx-tx);
+    --color-text-action-primary-hover: var(--fx-tx-strong);
+    --color-text-action-secondary-base: var(--fx-link);
+    --color-text-action-secondary-hover: var(--fx-link-hover);
+    --color-text-author-base: var(--fx-orange-400);
+    --color-text-body3: var(--fx-tx-2);
+    --color-text-body-light: var(--fx-tx-2);
+    --color-text-body-standard: var(--fx-tx);
+    --color-text-button-disabled: var(--fx-600);
+    --color-text-button-primary-base: var(--fx-black);
+    --color-text-button-primary-disabled: var(--fx-tx-2);
+    --color-text-button-primary-pressed: var(--fx-black);
+    --color-text-button-pressed: var(--fx-tx-2);
+    --color-text-button-secondary-disabled: var(--fx-600);
+    --color-text-button-transparent-base: var(--fx-tx);
+    --color-text-button-tag-base: var(--fx-tx);
+    --color-text-button-wtr-base: var(--fx-paper);
+    --color-text-default: var(--fx-tx);
+    --color-text-disabled: var(--fx-600);
+    --color-text-heading-base: var(--fx-tx-strong);
+    --color-text-notif-badge-base: var(--fx-paper);
+    --color-text-notif-history: var(--fx-tx-2);
+    --color-text-rating-bar-base: var(--fx-tx-2);
+    --color-text-spoiler-hidden: var(--fx-tx-2);
+    --color-text-subdued: var(--fx-tx-2);
+    --color-text-warning: var(--fx-red-400);
+    --color-interaction-focus: var(--fx-cyan-400);
+    --color-interaction-hoverarea: var(--fx-ui);
+    --color-interaction-hoverlink: var(--fx-tx-2);
+    --color-internal-icons-background: var(--fx-ui);
+    --color-internal-icons-with-edge: var(--fx-ui-3);
+    --color-notification-failure: var(--fx-red-400);
+    --color-notification-info: var(--fx-yellow-400);
+    --color-notification-success: var(--fx-cyan-400);
+    --color-shadow-button-active: rgba(58, 169, 159, 0.4);
+    --color-shadow-button-focus: var(--fx-cyan-400);
+    --color-shadow-input-warning: var(--fx-red-400);
+    --color-shadow-transparent-focus: var(--fx-cyan-400);
+    --color-shadow-wtr-focus: var(--fx-cyan-400);
+
+    /* "Bookmark" design system (reading challenge pages). Goodreads does
+       not define these; the pages use the fallback colors. */
+    --Bookmark-Color-Functional-Neutral-on-surface: var(--fx-tx);
+    --Bookmark-Color-Functional-Core-secondary: var(--fx-cyan-600);
 }
 
-[data-gr-dark="active"] * {
-    border-color: var(--bd0) !important;
+/* ------------------------------------------------------------------ base */
+
+html[data-gr-dark="active"],
+html[data-gr-dark="active"] body {
+    background-color: var(--fx-bg) !important;
+    color: var(--fx-tx);
 }
 
-[data-gr-dark="active"] .gr-childNewsfeedItem__header:after {
-    background-color: var(--bd0) !important;
+[data-gr-dark="active"] ::selection {
+    background-color: rgba(58, 169, 159, 0.35);
+    color: var(--fx-paper);
 }
 
-[data-gr-dark="active"] .content.clearfix::after,
-[data-gr-dark="active"] .content.clearfix {
-    background-color: var(--b2) !important;
+html[data-gr-dark="active"] {
+    scrollbar-color: var(--fx-ui-3) var(--fx-bg);
 }
 
-[data-gr-dark="active"],
-[data-gr-dark="active"] body,
-[data-gr-dark="active"] .mainContentFloat,
+/* Form controls that use browser defaults (low specificity on purpose) */
+[data-gr-dark="active"] :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="image"]), textarea, select) {
+    background-color: var(--fx-bg-2);
+    color: var(--fx-tx);
+    border-color: var(--fx-ui-3);
+}
+
+[data-gr-dark="active"] :where(input, textarea)::placeholder {
+    color: var(--fx-tx-3);
+    opacity: 1;
+}
+
+[data-gr-dark="active"] :where(input, textarea, select):focus {
+    outline-color: var(--fx-cyan-400);
+}
+
+[data-gr-dark="active"] :where(input[type="checkbox"], input[type="radio"], progress, meter) {
+    accent-color: var(--fx-cyan-600);
+}
+
+[data-gr-dark="active"] :where(hr) {
+    border-color: var(--fx-ui-2);
+}
+
+[data-gr-dark="active"] :where(table, th, td) {
+    border-color: var(--fx-ui-2);
+}
+
+[data-gr-dark="active"] :where(code, pre, kbd) {
+    background-color: var(--fx-bg-2);
+    color: var(--fx-tx);
+}
+
+[data-gr-dark="active"] :where(blockquote) {
+    border-color: var(--fx-ui-3);
+    color: var(--fx-tx-2);
+}
+
+[data-gr-dark="active"] :where(mark) {
+    background-color: var(--fx-yellow-tint);
+    color: var(--fx-tx-strong);
+}
+
+[data-gr-dark="active"] :where(a) {
+    color: var(--fx-link);
+}
+
+/* ---------------------------------------------------- legacy page frame */
+
+[data-gr-dark="active"] .content,
 [data-gr-dark="active"] .mainContentContainer,
-[data-gr-dark="active"] .Alert.Alert--informational,
-[data-gr-dark="active"] .bigTabs a,
-[data-gr-dark="active"] .userList .card {
-    background-color: var(--b1) !important;
+[data-gr-dark="active"] .mainContent,
+[data-gr-dark="active"] .mainContentFloat {
+    background-color: var(--fx-bg) !important;
 }
 
-[data-gr-dark="active"] .siteHeader__topLine {
-    background-color: var(--b0) !important;
-    box-shadow: none;
+/* Light paper texture behind Choice Awards pages */
+[data-gr-dark="active"] .mainContentContainer {
+    background-image: none !important;
 }
 
+/* Top promo banner ("2026 Challenge Faves" etc.) */
+[data-gr-dark="active"] .siteHeader__topFullImageContainer,
+[data-gr-dark="active"] .SiteHeaderBanner__topFullImageContainer {
+    background-color: var(--fx-bg) !important;
+}
+
+/* The banner is a picture of dark text on a pastel color. Invert it. */
+[data-gr-dark="active"] .siteHeader__topFullImage,
+[data-gr-dark="active"] .SiteHeaderBanner__topFullImageContainer img,
+[data-gr-dark="active"] .SiteStrip__topFullImageContainer img {
+    filter: invert(0.92) hue-rotate(180deg) saturate(0.6);
+}
+
+/* Header (legacy and React) */
+[data-gr-dark="active"] .siteHeader__topLine,
 [data-gr-dark="active"] .Header,
-[data-gr-dark="active"] .Header__primaryNavContainer,
 [data-gr-dark="active"] .Header__contents,
-[data-gr-dark="active"] .siteHeader__primaryNavSeparateLine,
-[data-gr-dark="active"]
-    .Header__searchContainer
-    .Header__searchContainer--siteHeaderBanner {
-    background-color: var(--b0) !important;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+[data-gr-dark="active"] .Header__primaryNavContainer,
+[data-gr-dark="active"] .siteHeader__primaryNavSeparateLine {
+    background-color: var(--fx-bg-2) !important;
+    box-shadow: 0 1px 0 var(--fx-ui) !important;
 }
+
+[data-gr-dark="active"] .siteHeader__primaryNavInline a,
+[data-gr-dark="active"] .siteHeader__primaryNavSeparateLine a,
+[data-gr-dark="active"] .primaryNavMenu__trigger,
+[data-gr-dark="active"] .primaryNavMenu__trigger span,
+[data-gr-dark="active"] .HeaderPrimaryNav__dropdownButton,
+[data-gr-dark="active"] .HeaderPrimaryNav a {
+    color: var(--fx-tx) !important;
+}
+
+[data-gr-dark="active"] .siteHeader__primaryNavInline a:hover,
+[data-gr-dark="active"] .primaryNavMenu__trigger:hover,
+[data-gr-dark="active"] .primaryNavMenu--siteHeaderBrowseMenu.primaryNavMenu--active .primaryNavMenu__trigger,
+[data-gr-dark="active"] .primaryNavMenu--active .primaryNavMenu__trigger {
+    background-color: var(--fx-ui) !important;
+    color: var(--fx-tx-strong) !important;
+}
+
+/* Header icon buttons (notifications, discussions, messages, friends) */
+[data-gr-dark="active"] .dropdown__trigger--personalNav {
+    background-color: transparent !important;
+}
+
+[data-gr-dark="active"] .HeaderSecondaryNavButton__icon {
+    background-color: var(--fx-ui-2) !important;
+}
+
+[data-gr-dark="active"] .HeaderSecondaryNavButton__icon:hover {
+    background-color: var(--fx-ui-3) !important;
+}
+
+/* Header search */
+[data-gr-dark="active"] .searchBox__input--navbar,
+[data-gr-dark="active"] .HeaderSearch__input {
+    background-color: var(--fx-bg) !important;
+    border-color: var(--fx-ui-3) !important;
+    color: var(--fx-tx) !important;
+}
+
+/* Header dropdown menus */
+[data-gr-dark="active"] .primaryNavMenu__menu,
+[data-gr-dark="active"] .siteHeader__subNav,
+[data-gr-dark="active"] .dropdown__menu,
+[data-gr-dark="active"] .gr-bookSearchResults,
+[data-gr-dark="active"] .HeaderNavDropdown,
+[data-gr-dark="active"] .HeaderNavDropdown__content,
+[data-gr-dark="active"] .HeaderSearch__results {
+    background-color: var(--fx-bg-2) !important;
+    border-color: var(--fx-ui-2) !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55) !important;
+}
+
+[data-gr-dark="active"] .siteHeader__spotlight,
+[data-gr-dark="active"] .siteHeader__spotlight--browseMenu::before,
+[data-gr-dark="active"] .siteHeader__subNav--profile {
+    background-color: var(--fx-ui) !important;
+}
+
+[data-gr-dark="active"] .siteHeader__subNavLink,
+[data-gr-dark="active"] .siteHeader__subNavLink:visited {
+    color: var(--fx-tx) !important;
+}
+
+[data-gr-dark="active"] .siteHeader__subNavLink:hover,
+[data-gr-dark="active"] .gr-bookSearchResults__item--active {
+    background-color: var(--fx-ui) !important;
+}
+
+/* Footer */
+[data-gr-dark="active"] .responsiveSiteFooter,
+[data-gr-dark="active"] .Footer,
+[data-gr-dark="active"] .SocialFooter {
+    background-color: var(--fx-bg-2) !important;
+    border-color: var(--fx-ui) !important;
+}
+
+/* ------------------------------------------------------------- buttons */
+
+/* Default legacy button (light beige) */
+[data-gr-dark="active"] .gr-button,
+[data-gr-dark="active"] a.gr-button,
+[data-gr-dark="active"] input.gr-button {
+    background-color: var(--fx-ui) !important;
+    border-color: var(--fx-ui-3) !important;
+    color: var(--fx-tx) !important;
+}
+
+[data-gr-dark="active"] .gr-button:hover,
+[data-gr-dark="active"] a.gr-button:hover,
+[data-gr-dark="active"] input.gr-button:hover {
+    background-color: var(--fx-ui-2) !important;
+    color: var(--fx-tx-strong) !important;
+}
+
+/* Strong legacy buttons */
+[data-gr-dark="active"] .gr-button--dark,
+[data-gr-dark="active"] .gr-button--teal,
+[data-gr-dark="active"] .gr-form--compact__submitButton,
+[data-gr-dark="active"] .searchBox--large__button {
+    background-color: var(--fx-cyan-600) !important;
+    border-color: var(--fx-cyan-600) !important;
+    color: var(--fx-paper) !important;
+}
+
+[data-gr-dark="active"] .gr-button--dark:hover,
+[data-gr-dark="active"] .gr-button--teal:hover {
+    background-color: #2b968d !important;
+}
+
+/* Want to Read button (legacy) */
+[data-gr-dark="active"] .wtrToRead,
+[data-gr-dark="active"] .wtrUp.wtrLeft,
+[data-gr-dark="active"] .wantToReadButton__leftUnshelved,
+[data-gr-dark="active"] .wantToReadButton__leftUnshelved + .dropdown .wantToReadButton__right,
+[data-gr-dark="active"] .wtrUp.wtrRight,
+[data-gr-dark="active"] .wtrDown.wtrRight,
+[data-gr-dark="active"] .wantToReadButton__right {
+    background-color: var(--fx-cyan-600) !important;
+    border-color: var(--fx-cyan-600) !important;
+    color: var(--fx-paper) !important;
+}
+
+[data-gr-dark="active"] .wtrToRead:hover,
+[data-gr-dark="active"] .wtrUp.wtrLeft:hover,
+[data-gr-dark="active"] .wtrDown.wtrRight:hover,
+[data-gr-dark="active"] .wantToReadButton__right:hover {
+    background-color: #2b968d !important;
+}
+
+[data-gr-dark="active"] .wtrToRead *,
+[data-gr-dark="active"] .wtrUp.wtrLeft *,
+[data-gr-dark="active"] .wantToReadButton__leftUnshelved * {
+    color: var(--fx-paper) !important;
+}
+
+/* Shelved state (Read / Currently reading / Want to read) */
+[data-gr-dark="active"] .wtrDown.wtrLeft,
+[data-gr-dark="active"] .wantToReadButton__leftShelved {
+    background-color: var(--fx-ui) !important;
+    border-color: var(--fx-ui-3) !important;
+    color: var(--fx-tx) !important;
+}
+
+[data-gr-dark="active"] .wtrDown.wtrLeft *,
+[data-gr-dark="active"] .wantToReadButton__leftShelved * {
+    color: var(--fx-tx) !important;
+}
+
+[data-gr-dark="active"] .wantToReadButton__leftShelved + .dropdown .wantToReadButton__right,
+[data-gr-dark="active"] .wtrDown.wtrLeft + .wtrDown.wtrRight {
+    background-color: var(--fx-ui-2) !important;
+    border-color: var(--fx-ui-3) !important;
+}
+
+/* Shelf chooser menu */
+[data-gr-dark="active"] .wtrShelfMenu,
+[data-gr-dark="active"] .wtrShelfList,
+[data-gr-dark="active"] .shelfChooserWrapper,
+[data-gr-dark="active"] .wtrPrompt {
+    background-color: var(--fx-bg-2) !important;
+    border-color: var(--fx-ui-2) !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55) !important;
+}
+
+[data-gr-dark="active"] .wtrShelfMenu button,
+[data-gr-dark="active"] .wtrShelfMenu label,
+[data-gr-dark="active"] .wtrShelfMenu li,
+[data-gr-dark="active"] .wtrPromptInstruction {
+    color: var(--fx-tx) !important;
+    background-color: transparent !important;
+}
+
+[data-gr-dark="active"] .wtrShelfMenu button:hover,
+[data-gr-dark="active"] .wtrShelfMenu label:hover,
+[data-gr-dark="active"] .wtrShelfMenu li:hover {
+    background-color: var(--fx-ui) !important;
+}
+
+/* React buttons */
+[data-gr-dark="active"] .Button--secondary,
+[data-gr-dark="active"] .Button--tertiary {
+    background-color: transparent;
+}
+
+[data-gr-dark="active"] .Button__container,
+[data-gr-dark="active"] .BookActions__button {
+    background-color: transparent !important;
+}
+
+/* ----------------------------------------------------- feed and cards */
 
 [data-gr-dark="active"] .gr-newsfeedItem,
 [data-gr-dark="active"] .gr-childNewsfeedItem__header,
-[data-gr-dark="active"] .siteAnnouncement {
-    background-color: var(--b2) !important;
-    border-color: var(--b2) !important;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+[data-gr-dark="active"] .gr-newsfeedItem__details,
+[data-gr-dark="active"] .siteAnnouncement,
+[data-gr-dark="active"] .gr-mediaBox.gr-commentForm,
+[data-gr-dark="active"] .editorialCard,
+[data-gr-dark="active"] .newsHeader {
+    background-color: var(--fx-bg-2) !important;
+    border-color: var(--fx-ui) !important;
+    box-shadow: none !important;
 }
 
-[data-gr-dark="active"],
-[data-gr-dark="active"] * {
-    color: var(--t0);
+[data-gr-dark="active"] .gr-childNewsfeedItem__header::after {
+    background-color: var(--fx-ui-2) !important;
 }
 
-[data-gr-dark="active"] a {
-    color: var(--t3) !important;
+[data-gr-dark="active"] .gr-commentForm,
+[data-gr-dark="active"] .likeInformation {
+    background-color: var(--fx-ui) !important;
 }
 
-[data-gr-dark="active"] a:hover {
-    color: var(--t4);
-}
-
-[data-gr-dark="active"] .siteHeader__topLine a {
-    color: var(--t2);
-}
-
-[data-gr-dark="active"] button,
-[data-gr-dark="active"] [role="button"],
-[data-gr-dark="active"] .gr-button {
-    color: var(--t5) !important;
-}
-
-[data-gr-dark="active"] .smallText.uitext.darkGreyText,
-[data-gr-dark="active"] .RatingsHistogram__labelTitle,
-[data-gr-dark="active"] .BookCard__title,
-[data-gr-dark="active"] .BookCard__authorName,
-[data-gr-dark="active"] .Text {
-    color: var(--t0) !important;
-}
-
-[data-gr-dark="active"] .gr-button,
-[data-gr-dark="active"] .gr-form--compact__submitButton.js-LibraryExport,
-[data-gr-dark="active"] .gr-form--compact__submitButton.progressTrigger,
-[data-gr-dark="active"] .chooseShelvesLink {
-    background-color: var(--c11) !important;
-}
-
-[data-gr-dark="active"] .gr-button.gr-button--caretRight {
-    background-color: var(--b1) !important;
-}
-
-[data-gr-dark="active"] .Divider {
-    background-color: var(--bd0) !important;
-}
-
-[data-gr-dark="active"] .Footer {
-    background-color: var(--b3) !important;
-}
-
-[data-gr-dark="active"] footer,
-[data-gr-dark="active"] .stacked.greyBox.searchBox.searchBox--large,
-[data-gr-dark="active"] #pagestuff.infiniteFooter .buttons,
-[data-gr-dark="active"] .gr-commentForm.gr-mediaBox,
-[data-gr-dark="active"] .likeInformation.u-defaultType {
-    background-color: var(--c4) !important;
-}
-
-[data-gr-dark="active"] .tabs.mediumTabs .tab,
-[data-gr-dark="active"] .tabs.mediumTabs .selectedTab,
-[data-gr-dark="active"] div#box,
-[data-gr-dark="active"] div#box + .wtrDown.wtrRight {
-    background-color: var(--b1) !important;
-}
-
-[data-gr-dark="active"] .primaryNavMenu__menu,
-[data-gr-dark="active"] .floatingBox,
-[data-gr-dark="active"] .card.clearFix,
-[data-gr-dark="active"] .prototip.prototipAllowOverflow,
-[data-gr-dark="active"] .gr-popover.gr-popover--small,
-[data-gr-dark="active"] .tooltip.js-tooltip {
-    background-color: var(--b2) !important;
-}
-
-[data-gr-dark="active"] .siteHeader__spotlight--browseMenu:before {
-    background-color: var(--b2) !important;
-}
-
-[data-gr-dark="active"] .gr-bookSearchResults__item--active {
-    background-color: var(--c5) !important;
-}
-
+/* "Read more" fades */
 [data-gr-dark="active"] .TruncatedContent__gradientOverlay {
-    background-image: linear-gradient(
-        to bottom,
-        transparent,
-        var(--b1) 16px
-    ) !important;
+    background-image: linear-gradient(to bottom, rgba(16, 15, 15, 0), var(--fx-bg) 16px) !important;
 }
 
-[data-gr-dark="active"] input,
-[data-gr-dark="active"] textarea,
-[data-gr-dark="active"] select {
-    background-color: var(--b1) !important;
-    color: var(--t0) !important;
+/* Progress bars */
+[data-gr-dark="active"] progress.gr-progressBar__progress {
+    background-color: var(--fx-ui-2) !important;
 }
 
-[data-gr-dark="active"] .dropdown__menu--wantToReadMenu,
-[data-gr-dark="active"] .dropdown__menu--discussions,
-[data-gr-dark="active"] .dropdown__menu--notifications,
-[data-gr-dark="active"] .gr-bookSearchResults--navbar,
-[data-gr-dark="active"] .wtrShelfMenu {
-    background-color: var(--b2) !important;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+[data-gr-dark="active"] progress.gr-progressBar__progress::-webkit-progress-bar {
+    background-color: var(--fx-ui-2) !important;
 }
 
-[data-gr-dark="active"] .wantToReadButton__leftShelved,
-[data-gr-dark="active"]
-    .wantToReadButton__leftShelved
-    + .dropdown.dropdown--wantToReadMenu,
-[data-gr-dark="active"] .wtrDown.wtrLeft.wtrStatusReadingNow,
-[data-gr-dark="active"] .wtrDown.wtrRight {
-    background-color: var(--c10) !important;
+[data-gr-dark="active"] progress.gr-progressBar__progress::-webkit-progress-value {
+    background-color: var(--fx-cyan-600) !important;
 }
 
-[data-gr-dark="active"] .wtrDown.wtrLeft.wtrShelfSortable.wtrStatusToRead,
-[data-gr-dark="active"]
-    .wtrDown.wtrLeft.wtrShelfSortable.wtrStatusToRead
-    + .wtrDown.wtrRight,
-[data-gr-dark="active"] .wtrDown.wtrLeft.wtrStatusRead {
-    background-color: var(--c4) !important;
+[data-gr-dark="active"] .graphContainer,
+[data-gr-dark="active"] .progressGraph {
+    background-color: var(--fx-ui-2) !important;
 }
 
-[data-gr-dark="active"] .shelfChooserWrapper {
-    background-color: var(--b2) !important;
+[data-gr-dark="active"] .graphBar {
+    background-color: var(--fx-cyan-600) !important;
 }
 
+/* Avatars: no white ring */
+[data-gr-dark="active"] .circularIcon--border,
+[data-gr-dark="active"] .circularIcon {
+    background-color: var(--fx-ui) !important;
+    border-color: var(--fx-ui-2) !important;
+}
+
+/* Book covers: keep them as they are, but soften pure white covers */
+[data-gr-dark="active"] img.bookCover,
+[data-gr-dark="active"] img.ResponsiveImage,
+[data-gr-dark="active"] .BookCover__image img {
+    filter: brightness(0.94);
+}
+
+/* Tabs */
+[data-gr-dark="active"] .tab,
+[data-gr-dark="active"] .tabs a,
+[data-gr-dark="active"] .bigTabs a,
+[data-gr-dark="active"] .mediumTabs a {
+    background-color: var(--fx-bg-2) !important;
+    border-color: var(--fx-ui-2) !important;
+    color: var(--fx-tx-2) !important;
+}
+
+[data-gr-dark="active"] .selectedTab,
+[data-gr-dark="active"] .tabs .selectedTab,
+[data-gr-dark="active"] .bigTabs a.selected,
+[data-gr-dark="active"] .mediumTabs .selectedTab {
+    background-color: var(--fx-ui) !important;
+    color: var(--fx-tx-strong) !important;
+}
+
+/* Popups, tooltips, modals */
+[data-gr-dark="active"] .floatingBox,
+[data-gr-dark="active"] .prototip .content,
+[data-gr-dark="active"] .prototip,
+[data-gr-dark="active"] .tooltip,
+[data-gr-dark="active"] .gr-popover,
 [data-gr-dark="active"] .Overlay__window,
-[data-gr-dark="active"] .Overlay__content {
-    background-color: var(--b1) !important;
+[data-gr-dark="active"] .Overlay__content,
+[data-gr-dark="active"] .modal,
+[data-gr-dark="active"] .modal__content,
+[data-gr-dark="active"] #box,
+[data-gr-dark="active"] .FloatingMenu,
+[data-gr-dark="active"] .Popover__content {
+    background-color: var(--fx-bg-2) !important;
+    border-color: var(--fx-ui-2) !important;
+    color: var(--fx-tx);
 }
 
-[data-gr-dark="active"] .Button--secondary {
-    background-color: var(--c10) !important;
+[data-gr-dark="active"] .prototip .toolbar,
+[data-gr-dark="active"] .prototip .stem {
+    background-color: transparent !important;
 }
 
-[data-gr-dark="active"] .Button--secondary:hover {
-    background-color: var(--c10) !important;
+/* Alerts and notices */
+[data-gr-dark="active"] .Alert,
+[data-gr-dark="active"] .flash,
+[data-gr-dark="active"] .notice,
+[data-gr-dark="active"] .box.noticeBox {
+    background-color: var(--fx-ui) !important;
+    border-color: var(--fx-ui-3) !important;
+    color: var(--fx-tx) !important;
 }
 
-[data-gr-dark="active"] .FormControl.FormControl {
-    background-color: var(--b1) !important;
+/* Stats bar charts (review/stats) */
+[data-gr-dark="active"] .barchart {
+    background-image: none !important;
+    background-color: var(--fx-cyan-600) !important;
 }
 
-[data-gr-dark="active"] .HeaderNavDropdown.HeaderNavDropdown--overlay,
-[data-gr-dark="active"] .wtrPrompt.wtrReorderShelf,
-[data-gr-dark="active"] .wtrPrompt.wtrUserStatusPrompt {
-    background-color: var(--b2) !important;
+/* Rating histogram (React book page) */
+[data-gr-dark="active"] .RatingsHistogram__empty {
+    background-color: var(--fx-ui-2) !important;
 }
 
-[data-gr-dark="active"] .wtrPromptInstruction {
-    color: var(--t0) !important;
+[data-gr-dark="active"] .RatingsHistogram__fill,
+[data-gr-dark="active"] .RatingsHistogram__bar .RatingsHistogram__fill {
+    background-color: var(--fx-orange-400) !important;
 }
 
-[data-gr-dark="active"] .SocialFooter {
-    background-color: var(--b1) !important;
+/* "+2" bubble in avatar groups */
+[data-gr-dark="active"] .AvatarGroup__overflowAvatar {
+    color: var(--fx-paper) !important;
 }
 
-[data-gr-dark="active"] .authorOrTitle {
-    color: var(--t0) !important;
+/* Spoilers */
+[data-gr-dark="active"] .spoiler,
+[data-gr-dark="active"] .Spoiler {
+    background-color: var(--fx-ui) !important;
 }
 
-[data-gr-dark="active"] h1,
-[data-gr-dark="active"] h2,
-[data-gr-dark="active"] h3,
-[data-gr-dark="active"] h4,
-[data-gr-dark="active"] h5,
-[data-gr-dark="active"] h6 {
-    color: var(--t0) !important;
+/* Year in Books hero */
+[data-gr-dark="active"] .heroContainer {
+    background-color: var(--fx-bg-2) !important;
 }
 
-[data-gr-dark="active"]
-    .wtrButtonContainer
-    .wtrShelfMenu
-    button.wtrExclusiveShelf,
-[data-gr-dark="active"]
-    .wtrButtonContainer
-    .wtrShelfMenu
-    button.wtrAddShelf,
-[data-gr-dark="active"]
-    .wtrButtonContainer
-    .wtrShelfMenu
-    label.wtrExclusiveShelf,
-[data-gr-dark="active"]
-    .wtrButtonContainer
-    .wtrShelfMenu
-    .wtrNonExclusiveShelves
-    label,
-[data-gr-dark="active"]
-    .wtrButtonContainer
-    .wtrShelfMenu
-    .wtrShelfSearchAddShelf
-    button[type="submit"] {
-    color: var(--t0) !important;
+/* React header and footer wordmark (inline SVG) */
+[data-gr-dark="active"] .GoodreadsWordmark path {
+    fill: var(--fx-tx-strong) !important;
 }
 
-[data-gr-dark="active"]
-    .wtrButtonContainer
-    .wtrShelfMenu
-    button.wtrExclusiveShelf:hover,
-[data-gr-dark="active"]
-    .wtrButtonContainer
-    .wtrShelfMenu
-    button.wtrAddShelf:hover,
-[data-gr-dark="active"]
-    .wtrButtonContainer
-    .wtrShelfMenu
-    label.wtrExclusiveShelf:hover,
-[data-gr-dark="active"]
-    .wtrButtonContainer
-    .wtrShelfMenu
-    .wtrNonExclusiveShelves
-    label:hover,
-[data-gr-dark="active"]
-    .wtrButtonContainer
-    .wtrShelfMenu
-    .wtrShelfSearchAddShelf
-    button[type="submit"]:hover,
-[data-gr-dark="active"]
-    .wtrButtonContainer
-    .wtrShelfMenu
-    > .wtrShelfList
-    > ul.wtrExclusiveShelves
-    > li:hover {
-    background-color: var(--c4) !important;
-}
-
-[data-gr-dark="active"] .wantToReadButton__leftUnshelved,
-[data-gr-dark="active"]
-    .wantToReadButton__leftUnshelved
-    + .dropdown--wantToReadMenu {
-    background-color: var(--c9) !important;
-}
-
-[data-gr-dark="active"] .siteHeader__subNav--profile {
-    background-color: var(--b2) !important;
-}
-
-[data-gr-dark="active"] #nav a,
-[data-gr-dark="active"] .right a {
-    background-color: var(--b1) !important;
+/* Logos and icons that are drawn as dark shapes */
+[data-gr-dark="active"] .Header__logo img,
+[data-gr-dark="active"] .SiteHeader__logo img,
+[data-gr-dark="active"] .Footer__logo img,
+[data-gr-dark="active"] .responsiveSiteFooter__logo,
+[data-gr-dark="active"] img[src*="goodreads_wordmark"],
+[data-gr-dark="active"] img[src*="logo-goodreads"] {
+    filter: invert(0.9) sepia(0.15) hue-rotate(5deg);
 }

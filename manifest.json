@@ -1,21 +1,35 @@
 {
   "manifest_version": 3,
   "name": "Goodreads Dark Mode",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "author": "ahm3tj4f",
-  "description": "Finally! Dark mode for Goodreads!",
-  "permissions": ["storage"],
+  "description": "Flexoki dark theme for every Goodreads page.",
+  "permissions": [
+    "storage"
+  ],
   "web_accessible_resources": [
     {
-      "resources": ["images/goodreads-logo.svg"],
-      "matches": ["*://*.goodreads.com/*"]
+      "resources": [
+        "images/goodreads-logo.svg"
+      ],
+      "matches": [
+        "*://*.goodreads.com/*"
+      ]
     }
   ],
   "content_scripts": [
     {
-      "matches": ["*://*.goodreads.com/*"],
-      "js": ["content.js"],
-      "css": ["styles.css"],
+      "matches": [
+        "*://*.goodreads.com/*"
+      ],
+      "js": [
+        "content.js",
+        "inline.js"
+      ],
+      "css": [
+        "generated.css",
+        "styles.css"
+      ],
       "run_at": "document_start"
     }
   ],

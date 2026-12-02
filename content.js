@@ -1,5 +1,19 @@
+// Dark Reader stops on a page that has <meta name="darkreader-lock">.
+// We add it while our theme is on, so the two extensions do not fight.
+const setDarkReaderLock = (enabled) => {
+  let meta = document.querySelector('meta[name="darkreader-lock"]');
+  if (enabled && !meta) {
+    meta = document.createElement("meta");
+    meta.name = "darkreader-lock";
+    (document.head || document.documentElement).appendChild(meta);
+  } else if (!enabled && meta) {
+    meta.remove();
+  }
+};
+
 const setDark = (enabled) => {
   document.documentElement.setAttribute("data-gr-dark", enabled ? "active" : "");
+  setDarkReaderLock(enabled);
 };
 
 setDark(true);
